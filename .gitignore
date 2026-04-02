@@ -1,6 +1,8 @@
 node_modules/
+package-lock.json
 .env
 output/
 downloads/
 .DS_Store
 .superset/
+docs/
