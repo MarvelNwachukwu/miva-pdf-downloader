@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "explore": "node explore.mjs"
+    "explore": "node explore.mjs",
+    "download": "node download.mjs"
   },
   "dependencies": {
     "dotenv": "^16.4.7",

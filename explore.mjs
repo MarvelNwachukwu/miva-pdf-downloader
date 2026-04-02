@@ -6,10 +6,10 @@ const LMS_BASE = 'https://lms.miva.university';
 const LOGIN_URL = `${LMS_BASE}/login/index.php`;
 const COURSE_URL = `${LMS_BASE}/course/view.php?id=75`;
 
-const { LMS_USERNAME, LMS_PASSWORD } = process.env;
+const { LMS_EMAIL, LMS_PASSWORD } = process.env;
 
-if (!LMS_USERNAME || !LMS_PASSWORD) {
-  console.error('Missing LMS_USERNAME or LMS_PASSWORD in .env');
+if (!LMS_EMAIL || !LMS_PASSWORD) {
+  console.error('Missing LMS_EMAIL or LMS_PASSWORD in .env');
   process.exit(1);
 }
 
@@ -17,30 +17,44 @@ const browser = await puppeteer.launch({ headless: false });
 const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 900 });
 
-// --- Login ---
+// --- Login (CAS SSO at sis.miva.university) ---
 console.log('Navigating to login page...');
 await page.goto(LOGIN_URL, { waitUntil: 'networkidle2' });
+console.log(`Redirected to: ${page.url()}`);
+
+// Wait for the CAS login form to render (Next.js/Chakra UI app)
+await page.waitForSelector('input[name="email"]', { timeout: 15000 });
 
 console.log('Filling credentials...');
-await page.type('#username', LMS_USERNAME);
-await page.type('#password', LMS_PASSWORD);
-await page.click('#loginbtn');
+await page.type('input[name="email"]', LMS_EMAIL);
+await page.type('input[name="password"]', LMS_PASSWORD);
 
-console.log('Waiting for login redirect...');
-await page.waitForNavigation({ waitUntil: 'networkidle2' });
+// Click the Login button and wait for navigation back to LMS
+console.log('Clicking login...');
+await Promise.all([
+  page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 30000 }),
+  page.click('button.chakra-button'),
+]);
 
 const currentUrl = page.url();
-if (currentUrl.includes('/login/')) {
+console.log(`Post-login URL: ${currentUrl}`);
+
+if (currentUrl.includes('/cas/login') || currentUrl.includes('/login/')) {
   console.error('Login failed — still on login page. Check your credentials.');
+  mkdirSync('output', { recursive: true });
+  const html = await page.content();
+  writeFileSync('output/login-failed.html', html, 'utf-8');
+  console.error('Saved failed page to output/login-failed.html for inspection.');
   await browser.close();
   process.exit(1);
 }
-console.log(`Logged in successfully. Current URL: ${currentUrl}`);
+
+console.log('Logged in successfully!');
 
 // --- Navigate to course page ---
 console.log(`\nNavigating to course page: ${COURSE_URL}`);
 await page.goto(COURSE_URL, { waitUntil: 'networkidle2' });
-console.log('Course page loaded.');
+console.log(`Course page URL: ${page.url()}`);
 
 // --- Extract all links ---
 const allLinks = await page.evaluate(() => {
