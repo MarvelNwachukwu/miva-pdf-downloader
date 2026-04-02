@@ -24,7 +24,7 @@ Click the green **Code** button on this page and select **Download ZIP**. Unzip 
 
 Or if you know git:
 ```
-git clone https://github.com/Marvel-Codes/miva-pdf-downloader.git
+git clone https://github.com/MarvelNwachukwu/miva-pdf-downloader.git
 cd miva-pdf-downloader
 ```
 
@@ -128,4 +128,4 @@ Your login credentials are stored only in the `.env` file on your own computer. 
 
 ## Credits
 
-Built by [Marvel](https://github.com/Marvel-Codes) because downloading 45 courses worth of PDFs by hand is not a reasonable way to spend a Saturday.
+Built by [Marvel](https://github.com/MarvelNwachukwu) because downloading 45 courses worth of PDFs by hand is not a reasonable way to spend a Saturday.
